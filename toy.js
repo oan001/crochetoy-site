@@ -226,17 +226,22 @@ export class ToyView {
 
   listen() {
     const c = this.canvas;
-    let last = null;
-    c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); this.held = 1; });
+    let last = null, speed = 0;
+    c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY, e.timeStamp]; c.setPointerCapture(e.pointerId); this.held = 1; this.spin = 0; });
     c.addEventListener('pointermove', e => {
       if (!last) return;
-      this.spin = (last[0] - e.clientX) * 0.011;
-      this.yaw += this.spin;
+      const by = (last[0] - e.clientX) * 0.011;
+      this.yaw += by; // the side you hold follows the finger
+      speed = speed * 0.6 + by / Math.max(0.008, (e.timeStamp - last[2]) / 1000) * 0.4;
       if (e.pointerType === 'mouse') this.pitch = Math.max(-0.35, Math.min(1.1, this.pitch + (e.clientY - last[1]) * 0.007));
-      last = [e.clientX, e.clientY];
+      last = [e.clientX, e.clientY, e.timeStamp];
       this.wake();
     });
-    for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, () => { last = null; this.wake(); });
+    for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, e => {
+      // Let go while moving and it glides on a little. Never while it is held.
+      if (last && e.timeStamp - last[2] < 60) this.spin = Math.max(-5, Math.min(5, speed));
+      last = null; speed = 0; this.wake();
+    });
     c.addEventListener('keydown', e => {
       const by = { ArrowLeft: 0.25, ArrowRight: -0.25 }[e.key];
       if (!by) return;
@@ -261,7 +266,7 @@ export class ToyView {
     if (left) this.count += Math.sign(left) * Math.min(Math.abs(left), this.pace * dt * (left < 0 ? 3 : 1));
     if (!this.held && !still.matches) this.yaw += (Math.sin(this.time * 0.55) * 0.5 - this.yaw) * Math.min(1, dt * 0.9);
     if (still.matches && !this.held) this.yaw = 0;
-    if (this.held && Math.abs(this.spin) > 0.0005) { this.yaw += this.spin; this.spin *= 0.92; }
+    if (this.held && this.spin) { this.yaw += this.spin * dt; this.spin *= Math.exp(-dt * 5); if (Math.abs(this.spin) < 0.01) this.spin = 0; }
     this.draw();
     const s = Math.min(this.toy.total - 1, Math.floor(this.count));
     const part = this.toy.parts.findLast(p => p.first <= s);
