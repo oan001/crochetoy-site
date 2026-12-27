@@ -4,24 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crochetoy: amigurumi crochet in 3D</title>
-<meta name="description" content="See amigurumi crochet patterns in 3D, then make them stitch by stitch.">
+<meta name="description" content="See amigurumi crochet patterns in 3D, then make them stitch by stitch. An Android app that works without internet and without an account.">
+<meta name="theme-color" content="#f3dda0">
+<link rel="canonical" href="https://crochetoy.oanlabs.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crochetoy.oanlabs.com/">
+<meta property="og:title" content="Crochetoy: see your toy before you crochet it">
+<meta property="og:description" content="See amigurumi crochet patterns in 3D, then make them stitch by stitch.">
+<meta property="og:image" content="https://crochetoy.oanlabs.com/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
+<link rel="preload" href="img/Gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
 </head>
 <body>
-<header><a href="./"><img src="img/icon.png" alt="">Crochetoy</a></header>
-<main>
-<h1>See your toy before you crochet it</h1>
-<p>Crochetoy turns an amigurumi pattern into a 3D toy made of real stitches. Change the pattern and the toy changes with it. Then follow it stitch by stitch.</p>
-<div class="toys"><img src="img/bear.png" alt="Crocheted bear"><img src="img/bunny.png" alt="Crocheted bunny"><img src="img/panda.png" alt="Crocheted panda"><img src="img/frog.png" alt="Crocheted frog"></div>
-<h2>Design</h2>
-<p>Start from a ready toy or build your own from parts. Tap to color it, sew parts on and give it a face.</p>
-<h2>Check</h2>
-<p>Miscounted rounds are marked and explained, often with a one-tap fix.</p>
-<h2>Crochet</h2>
-<p>A big button counts every stitch, tells you when to change color, and always keeps your place.</p>
-<p class="quiet">For Android. Works without internet and without an account.</p>
+<div class="hero">
+<header>
+  <a class="name" href="./"><img src="img/icon.png" alt="" width="44" height="44">Crochetoy</a>
+  <nav><a href="#check">Pattern check</a><a href="#yarn-shelf">Yarns</a><a href="#app">The app</a></nav>
+</header>
+<main class="top">
+  <div class="pitch">
+    <h1>See your toy before you crochet it</h1>
+    <p>Crochetoy turns an amigurumi pattern into a 3D toy made of real stitches. Change the pattern and the toy changes with it. Then make it, one stitch at a time.</p>
+    <p class="soon">Coming soon to Google Play</p>
+  </div>
+  <div class="stage">
+    <img class="still" src="img/bear.png" alt="Crocheted bear in a striped sweater" width="640" height="640">
+    <canvas id="stand" tabindex="0" role="img" aria-label="Crocheted bear in 3D. Turn it with the left and right arrow keys."></canvas>
+  </div>
+  <div class="work">
+    <div class="counter"><span id="now">Drag to turn it around</span><button id="again" type="button">Crochet it again</button><i><i id="bar"></i></i></div>
+    <div id="shelf" role="group" aria-label="Pick a toy">
+      <button type="button" value="bear" aria-pressed="true"><img src="img/bear.webp" alt="" width="72" height="72">Bear</button>
+      <button type="button" value="bunny" aria-pressed="false"><img src="img/bunny.webp" alt="" width="72" height="72">Bunny</button>
+      <button type="button" value="panda" aria-pressed="false"><img src="img/panda.webp" alt="" width="72" height="72">Panda</button>
+      <button type="button" value="frog" aria-pressed="false"><img src="img/frog.webp" alt="" width="72" height="72">Frog</button>
+      <button type="button" value="octopus" aria-pressed="false"><img src="img/octopus.webp" alt="" width="72" height="72">Octopus</button>
+      <button type="button" value="chick" aria-pressed="false"><img src="img/chick.webp" alt="" width="72" height="72">Chick</button>
+      <button type="button" value="mushroom" aria-pressed="false"><img src="img/mushroom.webp" alt="" width="72" height="72">Mushroom</button>
+      <button type="button" value="cactus" aria-pressed="false"><img src="img/cactus.webp" alt="" width="72" height="72">Cactus</button>
+    </div>
+  </div>
 </main>
-<footer><a href="privacy">Privacy policy</a><a href="terms">Terms of use</a><a href="mailto:12hornsapps@gmail.com">Contact</a></footer>
+</div>
+
+<section id="check" class="band" data-state="wrong">
+  <div class="wrap">
+    <div class="intro">
+      <h2>It finds the miscount before your hook does</h2>
+      <p>Paste a pattern you already have. When a round does not add up, Crochetoy marks it, says why, and often fixes it with one tap. Try this one.</p>
+    </div>
+    <div class="paper">
+      <ol id="pattern">
+        <li data-from="1"><b>1</b><span>6 sc in MR</span><em>6</em></li>
+        <li data-from="2"><b>2</b><span>inc x6</span><em>12</em></li>
+        <li data-from="3"><b>3</b><span>(sc, inc) x6</span><em>18</em></li>
+        <li data-from="4" class="bad"><b>4</b><span id="round4">(3 sc, inc) x6</span><em>24</em>
+          <div class="help"><p>Rnd 4 needs 24 stitches, but the round before has only 18 (6 too few).</p><button id="fix" type="button">Use (2 sc, inc) x6</button></div>
+          <div class="help done"><p>18 stitches make exactly 6 repeats, so round 4 ends with 24.</p><button id="undo" type="button">Put the mistake back</button></div></li>
+        <li data-from="5"><b>5</b><span>(3 sc, inc) x6</span><em>30</em></li>
+        <li data-from="6"><b>6</b><span>(4 sc, inc) x6</span><em>36</em></li>
+        <li data-from="7" data-to="12"><b>7–12</b><span>sc around</span><em>36</em></li>
+        <li data-from="13"><b>13</b><span>(4 sc, dec) x6</span><em>30</em></li>
+        <li data-from="14"><b>14</b><span>(3 sc, dec) x6</span><em>24</em></li>
+        <li data-from="15"><b>15</b><span>(2 sc, dec) x6</span><em>18</em></li>
+        <li data-from="16"><b>16</b><span>(sc, dec) x6</span><em>12</em></li>
+        <li data-from="17"><b>17</b><span>dec x6</span><em>6</em></li>
+      </ol>
+    </div>
+    <div class="result">
+      <canvas id="ball" tabindex="0" role="img" aria-label="The crocheted shape this pattern makes"></canvas>
+      <p class="broken" role="status">It stops at round 3, where the pattern still adds up.</p>
+      <p class="whole" role="status">All 17 rounds add up.</p>
+    </div>
+  </div>
+</section>
+
+<section class="yarn band" id="yarn-shelf">
+  <div class="wrap">
+    <div class="stage"><img class="still" src="img/octopus.webp" alt="" width="360" height="360"><canvas id="octopus" tabindex="0" role="img" aria-label="Crocheted octopus in the chosen yarn"></canvas></div>
+    <div>
+      <h2>Try the yarn before you buy it</h2>
+      <p>35 colors for a stitch, a round or a whole part. Tap one and see it worked up.</p>
+      <p class="chosen" aria-live="polite"><span id="yarn">teal</span></p>
+      <div id="swatches" role="group" aria-label="Yarn colors"></div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="band">
+  <h2>From first round to last stitch</h2>
+  <div class="story">
+    <div id="phone" class="phone" aria-hidden="true">
+      <img class="on" src="img/app-studio.webp" alt="" width="780" height="1559" loading="lazy">
+      <img src="img/app-color.webp" alt="" width="780" height="1559" loading="lazy">
+      <img src="img/app-face.webp" alt="" width="780" height="1559" loading="lazy">
+      <img src="img/app-crochet.webp" alt="" width="780" height="1559" loading="lazy">
+    </div>
+    <div class="steps">
+      <article class="step on"><div><h3>Shape it</h3><p>Start from one of eight toys, or build your own from heads, bodies, ears, arms and wings. Add a round with one tap and the stitch count is worked out for you.</p></div>
+        <div class="phone"><img src="img/app-studio.webp" alt="The studio, with a 3D panda above its pattern" width="780" height="1559" loading="lazy"></div></article>
+      <article class="step"><div><h3>Color it</h3><p>Pick a yarn and tap the toy. Every color change is written into the pattern for you.</p></div>
+        <div class="phone"><img src="img/app-color.webp" alt="Yarn colors to tap onto the toy" width="780" height="1559" loading="lazy"></div></article>
+      <article class="step"><div><h3>Give it a face</h3><p>Safety eyes, noses, smiles, cheeks and spots, in sizes you can buy. Tap where they go and see the look before you push a single eye through.</p></div>
+        <div class="phone"><img src="img/app-face.webp" alt="Choosing eyes by shape and size" width="780" height="1559" loading="lazy"></div></article>
+      <article class="step"><div><h3>Crochet it</h3><p>One big button counts every stitch. The next one lights up on the toy, color changes are called out, and your place is always saved.</p></div>
+        <div class="phone"><img src="img/app-crochet.webp" alt="Following the pattern stitch by stitch" width="780" height="1559" loading="lazy"></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="facts band">
+  <div class="wrap">
+    <h2>It works wherever you crochet</h2>
+    <dl>
+      <div><dt>No account</dt><dd>Open it and start. Your toys stay on your phone.</dd></div>
+      <div><dt>No internet needed</dt><dd>Design, check and crochet on a train, in a cabin or in flight mode.</dd></div>
+      <div><dt>Your own tension</dt><dd>Enter your swatch and see the finished size next to a tennis ball or a phone.</dd></div>
+      <div><dt>A PDF to keep</dt><dd>Pictures, materials and yarn amounts, ready to print or share.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="end">
+  <h2>Which one will you make first?</h2>
+  <p class="soon">Coming soon to Google Play, for Android</p>
+  <div class="row" aria-hidden="true"><img src="img/cactus.webp" alt="" loading="lazy"><img src="img/bunny.webp" alt="" loading="lazy"><img src="img/chick.webp" alt="" loading="lazy"><img src="img/panda.webp" alt="" loading="lazy"><img src="img/bear.webp" alt="" loading="lazy"><img src="img/frog.webp" alt="" loading="lazy"><img src="img/mushroom.webp" alt="" loading="lazy"><img src="img/octopus.webp" alt="" loading="lazy"></div>
+</section>
+<footer><span>Crochetoy by 12Horns</span><nav><a href="privacy">Privacy policy</a><a href="terms">Terms of use</a><a href="mailto:12hornsapps@gmail.com">Contact</a></nav></footer>
 </body>
 </html>
