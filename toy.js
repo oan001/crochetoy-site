@@ -230,7 +230,7 @@ export class ToyView {
     c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); this.held = 1; });
     c.addEventListener('pointermove', e => {
       if (!last) return;
-      this.spin = (last[0] - e.clientX) * -0.011;
+      this.spin = (last[0] - e.clientX) * 0.011;
       this.yaw += this.spin;
       if (e.pointerType === 'mouse') this.pitch = Math.max(-0.35, Math.min(1.1, this.pitch + (e.clientY - last[1]) * 0.007));
       last = [e.clientX, e.clientY];
@@ -238,7 +238,7 @@ export class ToyView {
     });
     for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, () => { last = null; this.wake(); });
     c.addEventListener('keydown', e => {
-      const by = { ArrowLeft: -0.25, ArrowRight: 0.25 }[e.key];
+      const by = { ArrowLeft: 0.25, ArrowRight: -0.25 }[e.key];
       if (!by) return;
       e.preventDefault();
       this.held = 1; this.yaw += by; this.wake();
